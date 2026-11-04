@@ -1,111 +1,67 @@
 # Automated Library Management System
 
-A robust, backend-driven Automated Library Management System built with Python and FastAPI. This project focuses on core library workflows, business logic automation, and a comprehensive multi-layered testing strategy.
+A Python/FastAPI backend for library inventory, member registration, borrowing and returns, fine calculation, and administrative reports.
 
-## Project Overview
+## Features
 
-This system manages the daily operations of a library, including inventory management, user registration, and a complete borrow and return cycle. It features automated fine calculation for overdue books and administrative reporting for real-time library statistics.
-
-## Key Features
-
-Book Management: Add, list, and delete books with ISBN tracking.
-
-User Management: Register members with unique membership IDs.
-
-Automated Borrowing: Real-time availability checks and 14-day due date assignment.
-
-Fine Calculation: Automated penalty of 5 units per day for overdue returns.
-
-Admin Reporting: Dedicated endpoints for overdue books and overall library health statistics.
-
-Automated Testing Suite:
-
-Unit Tests: Validate business logic in isolation.
-
-API Tests: End-to-end integration testing using asynchronous clients.
-
-UI Tests: Browser automation using Selenium targeting the Swagger documentation.
+- Add, list, and delete books with ISBN tracking.
+- Register members with unique membership IDs.
+- Borrow available books with 14-day due dates.
+- Calculate overdue fines at 5 units per day.
+- View overdue books and library statistics.
+- Test the API endpoints using Playwright and JavaScript.
 
 ## Tech Stack
 
-Component | Technology
---- | ---
-Backend | FastAPI
-Language | Python 3.10+
-Database | SQLite
-ORM | SQLAlchemy
-Data Validation | Pydantic V2
-Testing | pytest, httpx, Selenium
+- Python 3.10+
+- FastAPI, SQLAlchemy, Pydantic
+- SQLite
+- Playwright Test (JavaScript) for API tests
 
-## Project Structure
+## Run the project
 
-Automated-Library-Management-System/
-├── app/
-│   ├── routes/              # API Endpoints (Books, Users, Borrow, Reports)
-│   ├── services/            # Business Logic (library_service.py)
-│   ├── database.py          # Database Engine and Session configuration
-│   ├── main.py              # Application Entry Point
-│   ├── models.py            # SQLAlchemy Database Models
-│   └── schemas.py           # Pydantic Data Models
-├── Selenium/                # UI Automation (POM based)
-│   ├── base_driver.py
-│   ├── book_page.py
-│   └── test_library_ui.py
-├── tests/                   # Automated Test Suite
-│   ├── test_api.py          # Integration and API tests
-│   └── test_library_logic.py# Logic and Unit tests
-├── docs/                    # Test documentation (API and Unit)
-├── requirements.txt         # Dependencies
-└── library.db               # SQLite database (auto-generated)
+Install Python 3, then from the project directory run:
 
-## Setup and Installation
+```bash
+./run.sh
+```
 
-### Clone the Repository
+The script creates `.venv` and installs the Python dependencies if needed, then starts the API with automatic reload. The first run needs an internet connection to install dependencies. If port `8000` is occupied, it automatically uses the next available port and prints the API docs URL. Set `PORT` to choose a starting port, for example `PORT=9000 ./run.sh`.
 
-git clone <repository-url>
-cd Automated-Library-Management-System
+Open the printed URL with `/docs` to use the interactive API documentation. The API is available at the same address without `/docs`.
 
-### Create Virtual Environment
+Stop the server with `Ctrl+C`.
 
-python -m venv .venv
-# Windows
-.venv\Scripts\activate
-# Mac/Linux
-source .venv/bin/activate
+## Run the tests
 
-### Install Dependencies
+Install the JavaScript test dependency and run Playwright:
 
-pip install -r requirements.txt
+```bash
+npm ci
+npm test
+```
 
-## Running the Application
+Playwright starts a separate API server on port `8765` and uses a temporary SQLite database, leaving `library.db` untouched. The tests use Playwright's API request client, so browser binaries do not need to be installed. The `.venv` Python interpreter is used automatically when available; otherwise, Python must be on `PATH`.
 
-Start the server using uvicorn:
+The suite covers API documentation and route registration, book and user operations, duplicate handling, borrowing and returns, availability, and reports. Test details are in [docs/API_Test_Documentation.md](./docs/API_Test_Documentation.md).
 
-uvicorn app.main:app --reload
+## Git and local files
 
-API URL: http://127.0.0.1:8000
+The root `.gitignore` excludes virtual environments, Python caches, local SQLite databases, Node dependencies, Playwright output, environment files, and common credential/key files. Keep real credentials in local environment files, not in source code; only commit an example file with placeholder values. The local `library.db` is generated by the app and is not needed in version control.
 
-Interactive Docs (Swagger): http://127.0.0.1:8000/docs
+Ignore rules do not remove files already tracked by Git. If credentials have ever been committed, remove them from the repository and rotate them; adding them to `.gitignore` alone does not erase them from Git history.
 
-## Running Tests
+## API Endpoints
 
-### Unit Tests
-
-Validates the internal logic of fine calculations and availability.
-
-python -m pytest -s tests/test_library_logic.py
-
-### API Integration Tests
-
-Tests the full system flow (Add, Register, Borrow, Return).
-
-python -m pytest -s tests/test_api.py
-
-### UI Automation (Selenium)
-
-Requires the server to be running and Chrome and Chromedriver installed.
-
-python -m Selenium.test_library_ui
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| POST, GET | `/books/` | Add or list books |
+| DELETE | `/books/{book_id}` | Delete a book |
+| POST, GET | `/users/` | Register or list users |
+| POST | `/library/borrow/` | Borrow a book |
+| POST | `/library/borrow/return/{borrow_id}` | Return a borrowed book |
+| GET | `/reports/overdue` | List overdue borrow records |
+| GET | `/reports/stats` | Get library statistics |
 
 ## Author
 
